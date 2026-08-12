@@ -1,4 +1,4 @@
-# Da Bola aos Dados: Engenharia e Ciência de Dados na Copa do Mundo 2026
+# Do Campo Aos Dados: Engenharia e Ciência de Dados na Copa do Mundo 2026
 
 Oficina de Ciências e Engenharia de Dados da Semana da Informática do IFRS – Câmpus Feliz, para turmas do Ensino Médio.
 
@@ -33,16 +33,22 @@ A camada gold segue um modelo dimensional clássico (star schema):
 | `ft_estatisticas_equipe` | Fato | Posse, chutes, escanteios, faltas por seleção por partida |
 | `ft_estatisticas_jogador` | Fato | Estatísticas acumuladas do torneio inteiro por jogador (artilharia, assistências, nota média) |
 | `ft_escalacoes` | Fato | Uma linha por jogador convocado por partida: titular ou reserva, posição tática, minutos jogados |
+| `vw_selecao_partida` | View analítica | Uma linha por seleção e partida, normalizando mandante/visitante de `ft_partidas` em `team_id`/`opponent_team_id` |
+| `vw_pontos_recuperados` | View analítica | Pontos recuperados por seleção e partida depois de a equipe ficar em desvantagem no placar |
+| `vw_estabilidade_escalacao` | View analítica | Compara os titulares de cada seleção com os da sua partida anterior, medindo estabilidade de escalação |
+| `vw_xpts_selecao_partida` | View analítica | Pontos esperados (xPts) por seleção e partida, a partir de um modelo de Poisson sobre o xG a favor/contra |
 
-Sobre essa base, `metric-views/` define **Metric Views** (`fifa_world_cup_2026.gold.mv_*`) — uma camada semântica em YAML com dimensões e métricas de negócio nomeadas em português, pensada especificamente para o **Databricks Genie** responder perguntas em linguagem natural. Vale notar: o conector do Power BI para Databricks não reconhece nativamente as métricas de uma Metric View (ele consulta a view como uma tabela comum) — por isso o Power BI se conecta direto nas tabelas `gold.dim_*`/`gold.ft_*`, usando os relacionamentos PK/FK já declarados nelas, e não nas `mv_*`.
+Sobre essa base, o Genie Space é criado e mantido por código, não pela UI: o pacote `genie_tools/` (cliente Python para a API de Genie Spaces do Databricks) publica a definição declarada em `metadata/copa_mundo_2026_metadata.py` a partir do notebook `genie_creation.ipynb`. Vale notar: o conector do Power BI para Databricks consulta as tabelas gold como tabelas comuns — por isso o Power BI se conecta direto nas tabelas `gold.dim_*`/`gold.ft_*`, usando os relacionamentos PK/FK já declarados nelas.
 
 ## Estrutura do repositório
 
 ```
 assets/                              CSVs brutos (upload manual no Volume)
 data-ingestion/transformations/      Pipeline declarativa — camada bronze (leitura crua dos CSVs)
-data-engineering/transformations/    Pipeline declarativa — camada gold (dimensões e fatos)
-metric-views/                        Metric Views em SQL/YAML para o Genie
+data-engineering/transformations/    Pipeline declarativa — camada gold (dimensões, fatos e views analíticas)
+genie_tools/                         Cliente Python para criar/atualizar Genie Spaces via API do Databricks
+metadata/                            Definição do Genie Space (título, descrição, tabelas, instruções)
+genie_creation.ipynb                 Notebook que publica o Genie Space usando genie_tools + metadata
 ```
 
 ## Pré-requisitos
@@ -55,12 +61,11 @@ metric-views/                        Metric Views em SQL/YAML para o Genie
 
 1. Crie sua conta no Databricks Free Edition.
 2. No Catalog Explorer, crie o catálogo `fifa_world_cup_2026`, o schema `raw_data` e, dentro dele, o Volume `bronze`.
-3. Baixe os CSVs listados em `assets/` (mais `teams.csv` e `venues.csv` do Kaggle) e faça upload no Volume pela interface (`Upload` → selecionar arquivos).
+3. Os 12 CSVs usados no repositório já estão em `assets/` (incluindo `teams.csv` e `venues.csv`); faça o upload deles no Volume pela interface (`Upload` → selecionar arquivos).
 4. Crie uma pipeline no Lakeflow Pipelines Editor com catálogo de destino `fifa_world_cup_2026`, e adicione os arquivos de `data-ingestion/transformations/` e `data-engineering/transformations/` como transformações.
 5. Rode a pipeline e confira o DAG bronze → gold.
-6. Execute os scripts de `metric-views/` no SQL editor para criar as Metric Views.
-7. Crie um Genie Space apontando para as tabelas `gold.mv_*` e teste perguntas em português.
-8. Abra o Power BI Desktop, conecte no SQL Warehouse do Databricks e importe as tabelas `gold.dim_*` / `gold.ft_*`.
+6. Rode o notebook `genie_creation.ipynb` (usa `genie_tools` e `metadata/copa_mundo_2026_metadata.py`) para criar ou atualizar o Genie Space via API, e teste perguntas em português.
+7. Abra o Power BI Desktop, conecte no SQL Warehouse do Databricks e importe as tabelas `gold.dim_*` / `gold.ft_*`.
 
 ## Referências
 
@@ -69,6 +74,6 @@ metric-views/                        Metric Views em SQL/YAML para o Genie
 - [Cadastro no Databricks Free Edition](https://www.databricks.com/learn/free-edition)
 - [Documentação da Free Edition](https://docs.databricks.com/aws/en/getting-started/free-edition)
 - [Lakeflow Declarative Pipelines](https://docs.databricks.com/aws/en/dlt/)
-- [Metric Views](https://docs.databricks.com/aws/en/business-semantics/metric-views/create-edit)
 - [Databricks Genie](https://docs.databricks.com/aws/en/genie/)
+- [Databricks SDK for Python](https://databricks-sdk-py.readthedocs.io/)
 - [Download do Power BI Desktop](https://www.microsoft.com/en-us/power-platform/products/power-bi/desktop)

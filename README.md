@@ -1,5 +1,16 @@
 # Do Campo Aos Dados: Engenharia e Ciência de Dados na Copa do Mundo 2026
 
+**English summary.** A hands-on data engineering workshop for high-school students at IFRS Campus Feliz's Computing Week. Using real FIFA World Cup 2026 statistics, students follow data end to end on Databricks Free Edition:
+
+- **Ingestion:** raw CSVs into a Unity Catalog Volume, loaded into a bronze layer with Lakeflow Declarative Pipelines.
+- **Modeling:** a gold-layer star schema (5 dimensions, 5 facts) plus analytical views, including expected points (xPts) from a Poisson model over xG.
+- **Natural-language analytics:** a Databricks Genie space created and updated as code through the Genie Spaces API (`genie_tools/`).
+- **BI:** a Power BI report on top of the gold layer, in the sibling repo [fifa-world-cup-2026-bi](https://github.com/OtavioMaldaner/fifa-world-cup-2026-bi).
+
+The rest of this README is in Portuguese, the language of the workshop.
+
+---
+
 Oficina de Ciências e Engenharia de Dados da Semana da Informática do IFRS – Câmpus Feliz, para turmas do Ensino Médio.
 
 Usando estatísticas reais da Copa do Mundo 2026 (a primeira com 48 seleções, sediada por Estados Unidos, México e Canadá), a turma percorre a jornada completa de um dado: ingestão de arquivos brutos no Databricks, modelagem em um star schema, construção de uma pipeline declarativa, criação de uma camada semântica para consultas em linguagem natural com o Databricks Genie, e visualização final no Power BI.
